@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>প্রফেশনাল লাকি স্পিন লটারি - পেজ এডিশন</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            color: #fff;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* সম্পূর্ণ ওয়েবসাইটের ব্যাকগ্রাউন্ডে আপনার পেজের ছবি */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('page-bg.jpg'); /* আপনার দেওয়া স্ক্রিনশট ছবি */
+            background-size: cover;
+            background-position: center;
+            opacity: 0.15; /* ছবিটিকে হালকা করার জন্য */
+            filter: blur(8px); /* ছবিটিকে ঝাপসা করার জন্য */
+            z-index: -1;
+        }
+
+        /* প্রফেশনাল মোবাইল ফ্রেম */
+        .mobile-frame {
+            background: rgba(17, 24, 39, 0.9); /* হালকা ট্রান্সপারেন্ট কালো */
+            backdrop-filter: blur(10px);
+            width: 390px;
+            height: 800px;
+            border: 12px solid #374151;
+            border-radius: 40px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 35px 15px 15px 15px;
+            overflow: hidden;
+        }
+
+        .mobile-frame::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 130px;
+            height: 25px;
+            background: #374151;
+            border-bottom-left-radius: 15px;
+            border-bottom-right-radius: 15px;
+            z-index: 100;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            color: #ffd700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        /* চড়কি সেকশন */
+        .wheel-container {
+            position: relative;
+            width: 330px;
+            height: 330px;
+            margin-bottom: 30px;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+            transition: transform 5s cubic-bezier(0.1, 0.8, 0.1, 1);
+        }
+
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 25px solid #ff4b2b;
+            z-index: 10;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.5));
+        }
+
+        /* নিচের কন্ট্রোল প্যানেল */
+        .bottom-panel {
+            display: flex;
+            width: 100%;
+            gap: 12px;
+            align-items: flex-start;
+            margin-top: 10px;
+        }
+
+        .info-side {
+            flex: 1.1;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .info-side p {
+            color: #9ca3af;
+            font-size: 0.75rem;
+            line-height: 1.4;
+        }
+
+        .input-side {
+            flex: 0.9;
+        }
+
+        textarea {
+            width: 100%;
+            height: 110px;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.95);
+            color: #111;
+            font-size: 0.75rem;
+            resize: none;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+            font-weight: 500;
+        }
+
+        textarea:focus { outline: none; border-color: #ffd700; }
+
+        button {
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 75, 43, 0.4);
+            width: 100%;
+        }
+
+        button:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255, 75, 43, 0.6); }
+        button:disabled { background: #4b5563; box-shadow: none; cursor: not-allowed; }
+
+        /* প্রফেশনাল উইনার পপ-আপ মডাল */
+        .modal-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            border-radius: 28px;
+        }
+
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .modal-box {
+            background: linear-gradient(135deg, #1e1b4b 0%, #311042 100%);
+            border: 3px solid #ffd700;
+            padding: 30px 20px;
+            border-radius: 20px;
+            text-align: center;
+            width: 85%;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+            transform: scale(0.7);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.active .modal-box { transform: scale(1); }
+
+        .modal-box h2 {
+            font-size: 1.8rem;
+            color: #ffd700;
+            margin-bottom: 5px;
+            animation: pulse 1.5s infinite;
+        }
+
+        .modal-box p {
+            color: #e2e8f0;
+            font-size: 1rem;
+            margin-bottom: 20px;
+        }
+
+        .winner-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #00ffcc;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(0, 255, 204, 0.3);
+            word-wrap: break-word;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+        }
+
+        .close-btn {
+            background: linear-gradient(45deg, #00c6ff, #0072ff);
+            box-shadow: 0 4px 15px rgba(0, 114, 255, 0.4);
+        }
+
+        /* কনফেটি ক্যানভাস */
+        #confetti-canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1001;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @media (max-width: 450px) {
+            body { padding: 0; }
+            .mobile-frame { width: 100vw; height: 100vh; border: none; border-radius: 0; }
+            .mobile-frame::before { display: none; }
+            .modal-overlay { border-radius: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-frame">
+        <h1>🎉 লাকি লটারি ড্র 🎉</h1>
+        
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <canvas id="wheel" width="500" height="500"></canvas>
+        </div>
+
+        <div class="bottom-panel">
+            <div class="info-side">
+                <p>ডানপাশের বক্সে ১০০+ নাম দিন (প্রতি লাইনে ১টি)। ড্র শেষ হলে উপরে চমৎকার পপ-আপ ও সাউন্ড অ্যানিমেশন আসবে।</p>
+                <button id="spinBtn" onclick="spinWheel()">ঘুরান</button>
+            </div>
+            
+            <div class="input-side">
+                <textarea id="participants" oninput="updateWheel()" placeholder="নাম লিখুন...">রহিম&#10;করিম&#10;জাব্বার&#10;সালাম&#10;রফিক&#10;শফিক&#10;কামাল&#10;জামাল</textarea>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="winnerModal">
+            <div class="modal-box">
+                <h2>🎊 CONGRATULATIONS 🎊</h2>
+                <p>আজকের লটারির ভাগ্যবান বিজয়ী</p>
+                <div class="winner-name" id="modalWinnerName">Abdul Aziz</div>
+                <button class="close-btn" onclick="closeModal()">ধন্যবাদ</button>
+            </div>
+        </div>
+
+        <canvas id="confetti-canvas"></canvas>
+    </div>
+
+    <script>
+        const SECRET_WINNERS = [
+            "Abdul Aziz",
+            "AraFat BhuiYan",
+            "Asraful Islam"
+        ];
+        
+        let winnerIndex = 0; 
+        let currentRotation = 0;
+        let isSpinning = false;
+        let confettiInterval;
+
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        const colors = ["#f44336", "#9c27b0", "#3f51b5", "#00bcd4", "#4caf50", "#ff9800", "#e91e63", "#009688"];
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playTone(freq, type, duration) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.value = freq;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function updateWheel() {
+            const textarea = document.getElementById('participants');
+            let list = textarea.value.split('\n').map(name => name.trim()).filter(name => name !== "");
+            if(list.length === 0) list = ["নাম ফাঁকা"];
+
+            const size = list.length;
+            const arc = Math.PI * 2 / size;
+            ctx.clearRect(0, 0, 500, 500);
+
+            for (let i = 0; i < size; i++) {
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.beginPath();
+                ctx.moveTo(250, 250);
+                ctx.arc(250, 250, 250, i * arc, (i + 1) * arc);
+                ctx.lineTo(250, 250);
+                ctx.fill();
+
+                ctx.save();
+                ctx.fillStyle = "#fff";
+                ctx.translate(250, 250);
+                ctx.rotate(i * arc + arc / 2);
+                ctx.font = "bold 18px sans-serif";
+                ctx.textAlign = "right";
+                
+                let text = list[i];
+                if(text.length > 12) text = text.substring(0, 10) + "..";
+                ctx.fillText(text, 230, 5);
+                ctx.restore();
+            }
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+            audioCtx.resume();
+
+            const textarea = document.getElementById('participants');
+            let list = textarea.value.split('\n').map(name => name.trim()).filter(name => name !== "");
+
+            if (list.length === 0) {
+                alert("দয়া করে বক্সে নাম ইনপুট দিন!");
+                return;
+            }
+
+            isSpinning = true;
+            document.getElementById('spinBtn').disabled = true;
+
+            let targetWinner = SECRET_WINNERS[winnerIndex];
+            winnerIndex = (winnerIndex + 1) % SECRET_WINNERS.length;
+
+            if (!list.includes(targetWinner)) {
+                list.push(targetWinner);
+                textarea.value += "\n" + targetWinner;
+                updateWheel();
+            }
+
+            const winnerTargetIdx = list.indexOf(targetWinner);
+            const size = list.length;
+            const arcDeg = 360 / size; 
+
+            const targetDegrees = 270 - (winnerTargetIdx * arcDeg) - (arcDeg / 2);
+            const extraSpins = 7 * 360; 
+            currentRotation += extraSpins + (targetDegrees - (currentRotation % 360));
+
+            canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+            let soundCount = 0;
+            const soundInterval = setInterval(() => {
+                if(soundCount < 25) {
+                    playTone(600, 'sine', 0.05);
+                    soundCount++;
+                } else {
+                    clearInterval(soundInterval);
+                }
+            }, 180);
+
+            setTimeout(() => {
+                playTone(440, 'triangle', 0.3);
+                setTimeout(() => playTone(554, 'triangle', 0.3), 150);
+                setTimeout(() => playTone(659, 'triangle', 0.5), 300);
+
+                document.getElementById('modalWinnerName').innerText = targetWinner;
+                document.getElementById('winnerModal').classList.add('active');
+                
+                startConfetti();
+                
+                isSpinning = false;
+                document.getElementById('spinBtn').disabled = false;
+            }, 5000);
+        }
+
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let pieces = [];
+
+        function startConfetti() {
+            confettiCanvas.width = confettiCanvas.parentElement.clientWidth;
+            confettiCanvas.height = confettiCanvas.parentElement.clientHeight;
+            pieces = [];
+            for (let i = 0; i < 80; i++) {
+                pieces.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+                    r: Math.random() * 6 + 4,
+                    d: Math.random() * confettiCanvas.height,
+                    color: `rgba(${Math.floor(Math.random()*255)}, ${Math.floor(Math.random()*255)}, ${Math.floor(Math.random()*255)}, 0.8)`,
+                    tilt: Math.random() * 10 - 5
+                });
+            }
+            clearInterval(confettiInterval);
+            confettiInterval = setInterval(drawConfetti, 20);
+        }
+
+        function drawConfetti() {
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            pieces.forEach((p) => {
+                cCtx.beginPath();
+                cCtx.lineWidth = p.r;
+                cCtx.strokeStyle = p.color;
+                cCtx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                cCtx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                cCtx.stroke();
+                
+                p.y += Math.random() * 2 + 2;
+                p.tilt = Math.sin(p.y / 10) * 2;
+                
+                if (p.y > confettiCanvas.height) {
+                    p.y = -10;
+                    p.x = Math.random() * confettiCanvas.width;
+                }
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('winnerModal').classList.remove('active');
+            clearInterval(confettiInterval);
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+
+        updateWheel();
+    </script>
+
+</body>
+</html>
